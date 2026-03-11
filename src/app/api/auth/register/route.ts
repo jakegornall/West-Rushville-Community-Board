@@ -16,6 +16,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Verify the address is in West Rushville / Rushville, OH (zip 43347).
+    // Mapbox may return either "West Rushville" or "Rushville" for this area.
+    const lower = address.toLowerCase();
+    const inServiceArea =
+      lower.includes("43347") ||
+      (lower.includes("rushville") &&
+        (lower.includes(", oh") || lower.includes(", ohio")));
+
+    if (!inServiceArea) {
+      return NextResponse.json(
+        {
+          error:
+            "Registration is only available for West Rushville, OH residents (zip 43347). If you believe this is an error, please contact us.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Normalize the address: lowercase, trim, collapse whitespace
     const normalizedAddress = address.toLowerCase().trim().replace(/\s+/g, " ");
 

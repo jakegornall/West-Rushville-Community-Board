@@ -3,20 +3,40 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserPlus, Shield, Eye, EyeOff, Info } from "lucide-react";
+import { UserPlus, Shield, Info } from "lucide-react";
+import AddressAutocomplete from "@/components/AddressAutocomplete";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"register" | "login">("register");
   const [address, setAddress] = useState("");
+  const [addressConfirmed, setAddressConfirmed] = useState(false);
   const [displayName, setDisplayName] = useState("");
-  const [showAddress, setShowAddress] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const handleAddressChange = (value: string, confirmed: boolean) => {
+    setAddress(value);
+    setAddressConfirmed(confirmed);
+    setError("");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!address.trim()) {
+      setError("Please enter and select your home address.");
+      return;
+    }
+
+    if (mode === "register" && !addressConfirmed) {
+      setError(
+        "Please select your address from the dropdown to verify you live in West Rushville."
+      );
+      return;
+    }
+
     setLoading(true);
 
     const endpoint =
@@ -70,16 +90,16 @@ export default function RegisterPage() {
         <div className="flex gap-3">
           <Shield className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
           <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Your Privacy Matters</p>
+            <p className="font-medium mb-1">No password needed</p>
             <p className="leading-relaxed">
-              We <strong>do not store your address</strong>. We only store a
-              one-way cryptographic hash to verify residency and prevent
-              duplicate registrations. Your address cannot be recovered from this
-              hash. Read our{" "}
+              Your address <em>is</em> your login. We{" "}
+              <strong>never store your address</strong> — only a one-way
+              cryptographic hash used to verify residency and prevent duplicate
+              accounts. Read our{" "}
               <Link href="/privacy" className="underline font-medium">
                 Privacy Policy
               </Link>{" "}
-              for more details.
+              for details.
             </p>
           </div>
         </div>
@@ -100,31 +120,16 @@ export default function RegisterPage() {
             <label className="block text-sm font-medium text-foreground mb-1">
               Home Address <span className="text-danger">*</span>
             </label>
-            <div className="relative">
-              <input
-                type={showAddress ? "text" : "password"}
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="123 Main St, West Rushville, OH"
-                required
-                minLength={5}
-                className="w-full rounded-lg border border-border px-3 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-              />
-              <button
-                type="button"
-                onClick={() => setShowAddress(!showAddress)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
-              >
-                {showAddress ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-            <p className="mt-1 text-xs text-muted flex items-center gap-1">
-              <Info className="h-3 w-3" />
-              Used only for verification. Never stored or displayed.
+            <AddressAutocomplete
+              value={address}
+              onChange={handleAddressChange}
+              required
+            />
+            <p className="mt-1.5 text-xs text-muted flex items-center gap-1">
+              <Info className="h-3 w-3 shrink-0" />
+              {mode === "register"
+                ? "Only West Rushville / Rushville, OH addresses are accepted."
+                : "Enter the address you registered with and select it from the list."}
             </p>
           </div>
 
